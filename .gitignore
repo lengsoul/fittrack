@@ -1,0 +1,9 @@
+# dev-only helpers — not part of the deployed website
+_preview-server.cjs
+_make-icons.cjs
+
+# misc
+node_modules/
+.DS_Store
+Thumbs.db
+*.zip

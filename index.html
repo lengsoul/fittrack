@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>FitTrack — ลดน้ำหนัก & ออกกำลังกาย</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#10b981" id="themeColorMeta" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="FitTrack" />
+<style>
+  :root{
+    --bg:#0f172a; --bg2:#1e293b; --card:#ffffff; --ink:#0f172a; --muted:#64748b;
+    --line:#e2e8f0; --brand:#10b981; --brand-d:#059669; --accent:#6366f1;
+    --warn:#f59e0b; --danger:#ef4444; --good:#10b981;
+    --shadow:0 10px 30px rgba(2,6,23,.08), 0 2px 8px rgba(2,6,23,.05);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI","Leelawadee UI",Tahoma,system-ui,sans-serif;
+    background:linear-gradient(180deg,#f1f5f9 0%, #e7f6ef 100%);
+    color:var(--ink); min-height:100vh; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+  /* Header */
+  header{
+    background:linear-gradient(135deg,#10b981 0%,#0ea5e9 100%);
+    color:#fff;border-radius:0 0 28px 28px;padding:26px 22px 22px;
+    box-shadow:0 14px 30px rgba(16,185,129,.25);
+  }
+  header .inner{max-width:860px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .logo{font-size:30px}
+  .brand h1{font-size:22px;font-weight:800;letter-spacing:.3px}
+  .brand p{font-size:13px;opacity:.92;font-weight:500}
+  /* Tabs */
+  nav.tabs{
+    display:flex;gap:6px;margin:18px auto 0;max-width:860px;overflow-x:auto;
+    padding-bottom:2px;scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{
+    flex:0 0 auto;border:0;background:rgba(255,255,255,.18);color:#fff;
+    padding:9px 15px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;
+    transition:.15s;white-space:nowrap;font-family:inherit;
+  }
+  nav.tabs button:hover{background:rgba(255,255,255,.3)}
+  nav.tabs button.active{background:#fff;color:var(--brand-d)}
+  /* Cards */
+  .card{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:20px;margin-top:18px;border:1px solid #eef2f7;
+  }
+  .card h2{font-size:17px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .card .sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .grid{display:grid;gap:14px}
+  .grid.cols2{grid-template-columns:1fr 1fr}
+  .grid.cols3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:560px){.grid.cols3{grid-template-columns:1fr 1fr}.grid.cols2{grid-template-columns:1fr}}
+  /* Form */
+  label.f{display:block;font-size:13px;font-weight:700;color:#334155;margin-bottom:6px}
+  input,select{
+    width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;
+    font-size:15px;font-family:inherit;color:var(--ink);background:#fff;transition:.15s;
+  }
+  input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{
+    flex:1;min-width:70px;border:1.5px solid var(--line);background:#fff;color:#475569;
+    padding:10px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;transition:.15s;
+  }
+  .seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  button.btn{
+    width:100%;border:0;background:var(--brand);color:#fff;padding:13px;border-radius:14px;
+    font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;transition:.15s;box-shadow:0 6px 16px rgba(16,185,129,.3)
+  }
+  button.btn:hover{background:var(--brand-d)}
+  button.btn.ghost{background:#f1f5f9;color:#334155;box-shadow:none}
+  button.btn.ghost:hover{background:#e2e8f0}
+  .row-inline{display:flex;gap:10px;align-items:flex-end}
+  .row-inline > *{flex:1}
+  .row-inline .narrow{flex:0 0 110px}
+  /* Stat tiles */
+  .stat{background:linear-gradient(135deg,#f8fafc,#fff);border:1px solid #eef2f7;border-radius:16px;padding:16px;text-align:center}
+  .stat .v{font-size:26px;font-weight:800;line-height:1.1}
+  .stat .l{font-size:12px;color:var(--muted);font-weight:600;margin-top:4px}
+  .stat .u{font-size:13px;color:var(--muted);font-weight:600}
+  .pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:800}
+  /* list */
+  .list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .item{
+    display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);
+    border-radius:13px;background:#fff;font-size:14px;
+  }
+  .item .main{flex:1;min-width:0}
+  .item .main b{font-weight:700}
+  .item .meta{font-size:12px;color:var(--muted)}
+  .item .num{font-weight:800;font-size:15px}
+  .item .x{border:0;background:#fef2f2;color:var(--danger);width:30px;height:30px;border-radius:9px;cursor:pointer;font-size:16px;font-weight:800;flex:0 0 auto}
+  .item .x:hover{background:#fee2e2}
+  .item.done{opacity:.6}
+  .item.done .main b{text-decoration:line-through}
+  .chk{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;background:#fff}
+  .chk.on{background:var(--brand);border-color:var(--brand)}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:24px 10px}
+  /* progress */
+  .bar{height:14px;border-radius:999px;background:#eef2f7;overflow:hidden;margin:8px 0}
+  .bar > i{display:block;height:100%;border-radius:999px;transition:width .4s}
+  .date-nav{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:6px}
+  .date-nav button{border:1px solid var(--line);background:#fff;width:38px;height:38px;border-radius:11px;font-size:18px;cursor:pointer;font-weight:800;color:#475569}
+  .date-nav .d{font-weight:800;font-size:15px;min-width:150px;text-align:center}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px}
+  .tab-page{display:none;animation:fade .25s}
+  .tab-page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  svg .grid-l{stroke:#eef2f7;stroke-width:1}
+  svg text{font-family:inherit;fill:var(--muted);font-size:11px}
+  .footer-note{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .theme-btn{flex:0 0 auto;background:rgba(255,255,255,.2);border:0;color:#fff;width:42px;height:42px;border-radius:13px;font-size:20px;cursor:pointer;transition:.15s}
+  .theme-btn:hover{background:rgba(255,255,255,.34)}
+  /* ===== Dark mode ===== */
+  body.dark{--card:#1e293b;--ink:#e8eef7;--muted:#94a3b8;--line:#334155;
+    background:linear-gradient(180deg,#0b1220 0%,#0c1f1a 100%);}
+  body.dark .card{border-color:#28344a;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  body.dark .stat{background:linear-gradient(135deg,#172033,#1e293b);border-color:#28344a}
+  body.dark input,body.dark select{background:#0f172a;border-color:#334155;color:var(--ink)}
+  body.dark .seg button{background:#0f172a;border-color:#334155;color:#cbd5e1}
+  body.dark .seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  body.dark .item{background:#0f172a;border-color:#28344a}
+  body.dark .btn.ghost{background:#293548;color:#e2e8f0}
+  body.dark .bar{background:#0f172a}
+  body.dark .date-nav button{background:#0f172a;border-color:#334155;color:#cbd5e1}
+  body.dark .chk{background:#0f172a;border-color:#475569}
+  body.dark .item .x{background:#3a1d1d}
+  body.dark .item .x:hover{background:#4a2020}
+  body.dark .grid-l{stroke:#28344a}
+  body.dark .toast{background:#e2e8f0;color:#0f172a}
+  body.dark label.f{color:#cbd5e1}
+  /* ===== Progress photos ===== */
+  .upload{display:block;text-align:center;background:var(--brand);color:#fff;padding:14px;border-radius:14px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 6px 16px rgba(16,185,129,.3);transition:.15s}
+  .upload:hover{background:var(--brand-d)}
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+  .photo{position:relative;aspect-ratio:3/4;border-radius:13px;overflow:hidden;background:#eef2f7;cursor:pointer}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo .pdate{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:11px;font-weight:700;padding:16px 4px 5px;text-align:center;line-height:1.25}
+  .photo .pdel{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.55);color:#fff;border:0;width:26px;height:26px;border-radius:9px;cursor:pointer;font-size:15px;font-weight:800;line-height:1}
+  .photo .pdel:hover{background:var(--danger)}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .compare figure{margin:0}
+  .compare figure img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:13px;display:block;background:#eef2f7}
+  .compare figcaption{text-align:center;font-size:12px;font-weight:700;color:var(--muted);margin-top:8px}
+  .compare figcaption b{display:block;color:var(--ink);font-size:15px;margin:2px 0}
+  .lb{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:100;padding:24px}
+  .lb.show{display:flex;animation:fade .2s}
+  .lb img{max-width:100%;max-height:78vh;border-radius:14px;object-fit:contain}
+  .lb .cap{color:#fff;margin-top:16px;font-weight:700;text-align:center;font-size:15px}
+  .lb-close{position:absolute;top:16px;right:18px;background:rgba(255,255,255,.2);color:#fff;border:0;width:44px;height:44px;border-radius:13px;font-size:26px;cursor:pointer;line-height:1}
+  .lb-close:hover{background:rgba(255,255,255,.34)}
+  body.dark .photo,body.dark .compare figure img{background:#0f172a}
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <div class="brand">
+      <span class="logo">🏃‍♀️</span>
+      <div style="flex:1">
+        <h1>FitTrack</h1>
+        <p>ลดน้ำหนัก &amp; ออกกำลังกาย — ติดตามทุกวัน เห็นผลจริง</p>
+      </div>
+      <button id="themeBtn" class="theme-btn" title="สลับโหมดสว่าง/มืด">🌙</button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="dash" class="active">📊 ภาพรวม</button>
+      <button data-tab="calc">🧮 คำนวณ</button>
+      <button data-tab="weight">⚖️ น้ำหนัก</button>
+      <button data-tab="food">🍱 อาหาร</button>
+      <button data-tab="workout">💪 ออกกำลังกาย</button>
+      <button data-tab="progress">📸 พัฒนาการ</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <section class="tab-page active" id="tab-dash">
+    <div class="card">
+      <h2>👋 สวัสดี<span id="dashName"></span></h2>
+      <div class="sub" id="dashSub">เริ่มต้นด้วยการกรอกข้อมูลในแท็บ "คำนวณ" เพื่อตั้งเป้าหมายแคลอรี่</div>
+      <div class="grid cols3">
+        <div class="stat"><div class="v" id="dWeight">–</div><div class="l">น้ำหนักล่าสุด (กก.)</div></div>
+        <div class="stat"><div class="v" id="dBmi">–</div><div class="l" id="dBmiCat">BMI</div></div>
+        <div class="stat"><div class="v" id="dGoalCal">–</div><div class="l">เป้าแคลอรี่/วัน</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📅 สรุปวันนี้</h2>
+      <div class="sub" id="todayLabel"></div>
+      <div class="grid cols3">
+        <div class="stat"><div class="v" style="color:var(--accent)" id="dIn">0</div><div class="l">กินเข้า (kcal)</div></div>
+        <div class="stat"><div class="v" style="color:var(--warn)" id="dOut">0</div><div class="l">เผาผลาญ (kcal)</div></div>
+        <div class="stat"><div class="v" id="dNet">0</div><div class="l">สุทธิ (เข้า−ออก)</div></div>
+      </div>
+      <div style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
+          <span>พลังงานสุทธิ vs เป้าหมาย</span><span id="dNetVsGoal"></span>
+        </div>
+        <div class="bar"><i id="dNetBar" style="width:0;background:var(--brand)"></i></div>
+        <div class="hint" id="dAdvice"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📈 แนวโน้มน้ำหนัก</h2>
+      <div class="sub" id="trendSub">บันทึกน้ำหนักอย่างน้อย 2 ครั้งเพื่อดูกราฟ</div>
+      <div id="dashChart"></div>
+    </div>
+  </section>
+
+  <!-- ===================== CALCULATOR ===================== -->
+  <section class="tab-page" id="tab-calc">
+    <div class="card">
+      <h2>🧮 คำนวณ BMI &amp; แคลอรี่เป้าหมาย</h2>
+      <div class="sub">กรอกข้อมูลร่างกาย ระบบจะคำนวณ BMI, BMR, TDEE และแคลอรี่ที่ควรกินต่อวันให้</div>
+      <div class="grid cols2">
+        <div>
+          <label class="f">เพศ</label>
+          <div class="seg" id="sexSeg">
+            <button data-v="male" class="on">ชาย</button>
+            <button data-v="female">หญิง</button>
+          </div>
+        </div>
+        <div>
+          <label class="f">อายุ (ปี)</label>
+          <input id="age" type="number" inputmode="numeric" placeholder="เช่น 28" />
+        </div>
+        <div>
+          <label class="f">ส่วนสูง (ซม.)</label>
+          <input id="height" type="number" inputmode="decimal" placeholder="เช่น 168" />
+        </div>
+        <div>
+          <label class="f">น้ำหนักปัจจุบัน (กก.)</label>
+          <input id="weight" type="number" inputmode="decimal" placeholder="เช่น 70" />
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <label class="f">ระดับกิจกรรมต่อวัน</label>
+        <select id="activity">
+          <option value="1.2">นั่งทำงานเป็นหลัก / แทบไม่ออกกำลัง</option>
+          <option value="1.375">ออกกำลังเบา 1–3 วัน/สัปดาห์</option>
+          <option value="1.55" selected>ออกกำลังปานกลาง 3–5 วัน/สัปดาห์</option>
+          <option value="1.725">ออกกำลังหนัก 6–7 วัน/สัปดาห์</option>
+          <option value="1.9">ออกหนักมาก / นักกีฬา / ใช้แรงงาน</option>
+        </select>
+      </div>
+      <div style="margin-top:14px">
+        <label class="f">เป้าหมาย</label>
+        <div class="seg" id="goalSeg">
+          <button data-v="lose" class="on">ลดน้ำหนัก</button>
+          <button data-v="maintain">คงน้ำหนัก</button>
+          <button data-v="gain">เพิ่มกล้าม</button>
+        </div>
+      </div>
+      <div class="row-inline" style="margin-top:14px">
+        <div>
+          <label class="f">น้ำหนักเป้าหมาย (กก.) — ไม่บังคับ</label>
+          <input id="targetWeight" type="number" inputmode="decimal" placeholder="เช่น 62" />
+        </div>
+      </div>
+      <button class="btn" style="margin-top:18px" id="calcBtn">คำนวณ &amp; บันทึกโปรไฟล์</button>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none">
+      <h2>✅ ผลลัพธ์</h2>
+      <div class="grid cols2">
+        <div class="stat"><div class="v" id="rBmi">–</div><div class="l">BMI</div><div id="rBmiPill" style="margin-top:6px"></div></div>
+        <div class="stat"><div class="v" id="rBmr">–</div><div class="l">BMR — เผาผลาญพื้นฐาน (kcal/วัน)</div></div>
+        <div class="stat"><div class="v" id="rTdee">–</div><div class="l">TDEE — ใช้พลังงานทั้งวัน (kcal)</div></div>
+        <div class="stat" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-color:#a7f3d0">
+          <div class="v" id="rGoal" style="color:var(--brand-d)">–</div>
+          <div class="l">🎯 ควรกินต่อวัน (kcal)</div>
+        </div>
+      </div>
+      <div class="hint" id="rExplain"></div>
+    </div>
+  </section>
+
+  <!-- ===================== WEIGHT ===================== -->
+  <section class="tab-page" id="tab-weight">
+    <div class="card">
+      <h2>⚖️ บันทึกน้ำหนัก</h2>
+      <div class="sub">ชั่งตอนเช้าหลังตื่นนอนทุกวันเพื่อความแม่นยำ</div>
+      <div class="row-inline">
+        <div class="narrow">
+          <label class="f">วันที่</label>
+          <input id="wDate" type="date" />
+        </div>
+        <div>
+          <label class="f">น้ำหนัก (กก.)</label>
+          <input id="wKg" type="number" inputmode="decimal" step="0.1" placeholder="เช่น 69.5" />
+        </div>
+        <div class="narrow" style="flex:0 0 90px">
+          <label class="f">&nbsp;</label>
+          <button class="btn" id="wAdd">บันทึก</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📈 กราฟน้ำหนัก</h2>
+      <div class="grid cols3" style="margin-bottom:4px">
+        <div class="stat"><div class="v" id="wStart">–</div><div class="l">เริ่มต้น (กก.)</div></div>
+        <div class="stat"><div class="v" id="wNow">–</div><div class="l">ปัจจุบัน (กก.)</div></div>
+        <div class="stat"><div class="v" id="wDelta">–</div><div class="l">เปลี่ยนแปลง (กก.)</div></div>
+      </div>
+      <div id="weightChart"></div>
+      <div class="list" id="wList"></div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOD ===================== -->
+  <section class="tab-page" id="tab-food">
+    <div class="card">
+      <div class="date-nav">
+        <button data-move="food" data-dir="-1">‹</button>
+        <div class="d" id="foodDateLbl"></div>
+        <button data-move="food" data-dir="1">›</button>
+      </div>
+      <h2>🍱 บันทึกอาหาร</h2>
+      <div class="sub">เพิ่มรายการที่กินในแต่ละมื้อ พร้อมแคลอรี่โดยประมาณ</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
+        <span id="foodTotalLbl">วันนี้ 0 kcal</span>
+        <span id="foodGoalLbl"></span>
+      </div>
+      <div class="bar"><i id="foodBar" style="width:0;background:var(--accent)"></i></div>
+      <div class="hint" id="foodLeft"></div>
+      <div class="row-inline" style="margin-top:14px">
+        <div style="flex:2">
+          <label class="f">รายการอาหาร</label>
+          <input id="fName" placeholder="เช่น ข้าวกะเพราไก่ไข่ดาว" />
+        </div>
+        <div class="narrow">
+          <label class="f">kcal</label>
+          <input id="fKcal" type="number" inputmode="numeric" placeholder="500" />
+        </div>
+        <div class="narrow" style="flex:0 0 80px">
+          <label class="f">&nbsp;</label>
+          <button class="btn" id="fAdd">+</button>
+        </div>
+      </div>
+      <div class="hint">ไม่รู้แคลอรี่? โดยประมาณ: ข้าวจานเดียว ~500–650 · ก๋วยเตี๋ยว ~350–450 · ผลไม้ ~60–100 · กาแฟใส่นม ~120</div>
+      <div class="list" id="fList"></div>
+    </div>
+  </section>
+
+  <!-- ===================== WORKOUT ===================== -->
+  <section class="tab-page" id="tab-workout">
+    <div class="card">
+      <div class="date-nav">
+        <button data-move="workout" data-dir="-1">‹</button>
+        <div class="d" id="woDateLbl"></div>
+        <button data-move="workout" data-dir="1">›</button>
+      </div>
+      <h2>💪 แผนออกกำลังกาย</h2>
+      <div class="sub">เพิ่มกิจกรรม กดเช็คเมื่อทำเสร็จ ระบบรวมแคลอรี่ที่เผาผลาญให้</div>
+      <div class="stat" style="margin-bottom:12px"><div class="v" style="color:var(--warn)" id="woTotal">0</div><div class="l">เผาผลาญวันนี้ (kcal) · ทำเสร็จ <span id="woDone">0</span></div></div>
+
+      <label class="f">เพิ่มแบบเร็ว (แตะเลือก)</label>
+      <div class="seg" id="woQuick" style="margin-bottom:12px">
+        <button data-n="เดินเร็ว" data-m="30" data-k="150">🚶 เดิน 30น.</button>
+        <button data-n="วิ่งจ๊อกกิ้ง" data-m="30" data-k="300">🏃 วิ่ง 30น.</button>
+        <button data-n="ปั่นจักรยาน" data-m="30" data-k="250">🚴 ปั่น 30น.</button>
+        <button data-n="เวทเทรนนิ่ง" data-m="30" data-k="200">🏋️ เวท 30น.</button>
+        <button data-n="โยคะ" data-m="30" data-k="120">🧘 โยคะ 30น.</button>
+        <button data-n="HIIT" data-m="20" data-k="250">🔥 HIIT 20น.</button>
+        <button data-n="ชกมวย" data-m="30" data-k="350">🥊 ชกมวย 30น.</button>
+      </div>
+
+      <div class="row-inline">
+        <div style="flex:2">
+          <label class="f">กิจกรรม</label>
+          <input id="woName" placeholder="เช่น ว่ายน้ำ" />
+        </div>
+        <div class="narrow">
+          <label class="f">นาที</label>
+          <input id="woMin" type="number" inputmode="numeric" placeholder="30" />
+        </div>
+        <div class="narrow">
+          <label class="f">kcal</label>
+          <input id="woKcal" type="number" inputmode="numeric" placeholder="200" />
+        </div>
+        <div class="narrow" style="flex:0 0 70px">
+          <label class="f">&nbsp;</label>
+          <button class="btn" id="woAdd">+</button>
+        </div>
+      </div>
+      <div class="list" id="woList"></div>
+    </div>
+  </section>
+
+  <!-- ===================== PROGRESS PHOTOS ===================== -->
+  <section class="tab-page" id="tab-progress">
+    <div class="card">
+      <h2>📸 พัฒนาการ — รูปถ่ายรายวัน</h2>
+      <div class="sub">ถ่ายมุมเดิม แสงเดิม เป็นประจำ แล้วดูการเปลี่ยนแปลงของร่างกายชัดๆ</div>
+      <div class="row-inline">
+        <div class="narrow"><label class="f">วันที่</label><input id="pDate" type="date" /></div>
+        <div><label class="f">โน้ต (ไม่บังคับ)</label><input id="pNote" placeholder="เช่น เช้าวันจันทร์ / หลังออกกำลัง" /></div>
+      </div>
+      <label class="upload" id="pUploadLabel" style="margin-top:14px">
+        <span id="pUploadText">📷 ถ่าย / เลือกรูป</span>
+        <input id="pFile" type="file" accept="image/*" hidden />
+      </label>
+      <div class="hint">รูปจะถูกย่อขนาดอัตโนมัติและเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น (IndexedDB) ไม่อัปโหลดไปไหน</div>
+    </div>
+
+    <div class="card" id="compareCard" style="display:none">
+      <h2>🔁 เทียบ Before / After</h2>
+      <div class="sub">รูปแรกสุด เทียบกับรูปล่าสุด</div>
+      <div class="compare" id="compareBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>🖼️ คลังรูป</h2>
+      <div class="grid cols3" style="margin-bottom:4px">
+        <div class="stat"><div class="v" id="pCount">0</div><div class="l">จำนวนรูป</div></div>
+        <div class="stat"><div class="v" id="pDays">0</div><div class="l">ช่วงติดตาม (วัน)</div></div>
+        <div class="stat"><div class="v" id="pWChange">–</div><div class="l">น้ำหนักเปลี่ยน (กก.)</div></div>
+      </div>
+      <div class="photo-grid" id="pGrid"></div>
+      <div class="empty" id="pEmpty">ยังไม่มีรูป — เพิ่มรูปแรกได้เลย 📷</div>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    💾 ข้อมูลทั้งหมดถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น (localStorage) ไม่ถูกส่งออกไปไหน<br>
+    FitTrack · เครื่องมือช่วยติดตามเพื่อสุขภาพ — ไม่ใช่คำแนะนำทางการแพทย์
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="lb" id="lightbox">
+  <button class="lb-close" id="lbClose" title="ปิด">×</button>
+  <img id="lbImg" alt="รูปพัฒนาการ" />
+  <div class="cap" id="lbCap"></div>
+</div>
+
+<script>
+/* ================= storage helpers ================= */
+const DB = {
+  get(k, def){ try{ return JSON.parse(localStorage.getItem('ft_'+k)) ?? def }catch(e){ return def } },
+  set(k, v){ localStorage.setItem('ft_'+k, JSON.stringify(v)) }
+};
+let profile  = DB.get('profile', null);
+let weights  = DB.get('weights', []);   // [{date:'YYYY-MM-DD', kg}]
+let foods    = DB.get('foods', []);     // [{id,date,name,kcal}]
+let workouts = DB.get('workouts', []);  // [{id,date,name,min,kcal,done}]
+
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const todayStr = () => new Date().toLocaleDateString('sv-SE'); // local YYYY-MM-DD
+let foodDate = todayStr();
+let woDate   = todayStr();
+
+function fmtDate(s){
+  const d = new Date(s+'T00:00:00');
+  const days=['อา','จ','อ','พ','พฤ','ศ','ส'];
+  const t = todayStr();
+  const y = new Date(Date.now()-86400000).toLocaleDateString('sv-SE');
+  let tag = s===t ? ' (วันนี้)' : s===y ? ' (เมื่อวาน)' : '';
+  return `${days[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()+543}${tag}`;
+}
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1600);
+}
+
+/* ================= tabs ================= */
+document.getElementById('tabs').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.tab-page').forEach(p=>p.classList.toggle('active', p.id==='tab-'+b.dataset.tab));
+  renderAll();
+});
+
+/* ================= segmented controls ================= */
+function segSetup(id){
+  const el=document.getElementById(id);
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  });
+  return ()=> el.querySelector('button.on').dataset.v;
+}
+const getSex  = segSetup('sexSeg');
+const getGoal = segSetup('goalSeg');
+
+/* ================= calculator ================= */
+function bmiCategory(b){
+  if(b<18.5) return {t:'น้ำหนักน้อย', c:'#3b82f6'};
+  if(b<23)   return {t:'สมส่วน', c:'#10b981'};
+  if(b<25)   return {t:'ท้วม', c:'#f59e0b'};
+  if(b<30)   return {t:'อ้วนระดับ 1', c:'#f97316'};
+  return {t:'อ้วนระดับ 2', c:'#ef4444'};
+}
+function computeProfile(p){
+  const bmr = p.sex==='male'
+    ? 10*p.weight + 6.25*p.height - 5*p.age + 5
+    : 10*p.weight + 6.25*p.height - 5*p.age - 161;
+  const tdee = bmr * p.activity;
+  let goalCal = tdee;
+  if(p.goal==='lose') goalCal = tdee - 500;
+  if(p.goal==='gain') goalCal = tdee + 300;
+  goalCal = Math.max(goalCal, p.sex==='male'?1500:1200); // floor
+  const bmi = p.weight / Math.pow(p.height/100,2);
+  return { bmr:Math.round(bmr), tdee:Math.round(tdee), goalCal:Math.round(goalCal), bmi:+bmi.toFixed(1) };
+}
+document.getElementById('calcBtn').addEventListener('click', ()=>{
+  const age=+document.getElementById('age').value;
+  const height=+document.getElementById('height').value;
+  const weight=+document.getElementById('weight').value;
+  const activity=+document.getElementById('activity').value;
+  const targetWeight=+document.getElementById('targetWeight').value || null;
+  if(!age||!height||!weight){ toast('กรุณากรอก อายุ ส่วนสูง และน้ำหนักให้ครบ'); return; }
+  if(height<90||height>250||weight<25||weight>400||age<10||age>100){ toast('ตรวจสอบค่าที่กรอกอีกครั้งนะ'); return; }
+  profile = { sex:getSex(), age, height, weight, activity, goal:getGoal(), targetWeight };
+  DB.set('profile', profile);
+  // auto-log today's weight if none for today
+  if(!weights.some(w=>w.date===todayStr())){
+    weights.push({date:todayStr(), kg:weight}); weights.sort((a,b)=>a.date<b.date?-1:1); DB.set('weights',weights);
+  }
+  showResult();
+  toast('บันทึกโปรไฟล์เรียบร้อย ✅');
+  renderAll();
+});
+function showResult(){
+  if(!profile) return;
+  const r=computeProfile(profile);
+  document.getElementById('resultCard').style.display='';
+  document.getElementById('rBmi').textContent=r.bmi;
+  const cat=bmiCategory(r.bmi);
+  const pill=document.getElementById('rBmiPill');
+  pill.innerHTML=`<span class="pill" style="background:${cat.c}22;color:${cat.c}">${cat.t}</span>`;
+  document.getElementById('rBmr').textContent=r.bmr.toLocaleString();
+  document.getElementById('rTdee').textContent=r.tdee.toLocaleString();
+  document.getElementById('rGoal').textContent=r.goalCal.toLocaleString();
+  const goalTxt={lose:'ลดน้ำหนัก (ขาดดุล ~500 kcal/วัน ≈ ลด ~0.5 กก./สัปดาห์)',maintain:'คงน้ำหนัก (กินเท่าที่ใช้)',gain:'เพิ่มกล้าม (เกินดุล ~300 kcal/วัน)'}[profile.goal];
+  document.getElementById('rExplain').textContent=`เป้าหมาย: ${goalTxt} · กินวันละ ~${r.goalCal.toLocaleString()} kcal แล้วเทียบกับที่บันทึกในแท็บ "อาหาร" ได้เลย`;
+}
+function fillCalcForm(){
+  if(!profile) return;
+  document.getElementById('age').value=profile.age;
+  document.getElementById('height').value=profile.height;
+  document.getElementById('weight').value=profile.weight;
+  document.getElementById('activity').value=profile.activity;
+  document.getElementById('targetWeight').value=profile.targetWeight||'';
+  document.querySelectorAll('#sexSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===profile.sex));
+  document.querySelectorAll('#goalSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===profile.goal));
+  showResult();
+}
+
+/* ================= weight ================= */
+document.getElementById('wDate').value=todayStr();
+document.getElementById('wAdd').addEventListener('click',()=>{
+  const date=document.getElementById('wDate').value;
+  const kg=+document.getElementById('wKg').value;
+  if(!date||!kg){ toast('กรอกวันที่และน้ำหนัก'); return; }
+  weights=weights.filter(w=>w.date!==date); // one per day
+  weights.push({date,kg}); weights.sort((a,b)=>a.date<b.date?-1:1);
+  DB.set('weights',weights);
+  document.getElementById('wKg').value='';
+  toast('บันทึกน้ำหนักแล้ว');
+  renderAll();
+});
+function renderWeight(){
+  const list=document.getElementById('wList');
+  if(!weights.length){
+    list.innerHTML='<div class="empty">ยังไม่มีข้อมูล — บันทึกน้ำหนักครั้งแรกได้เลย</div>';
+    document.getElementById('wStart').textContent='–';
+    document.getElementById('wNow').textContent='–';
+    document.getElementById('wDelta').textContent='–';
+    document.getElementById('weightChart').innerHTML='';
+    return;
+  }
+  const start=weights[0].kg, now=weights[weights.length-1].kg, delta=+(now-start).toFixed(1);
+  document.getElementById('wStart').textContent=start;
+  document.getElementById('wNow').textContent=now;
+  const dEl=document.getElementById('wDelta');
+  dEl.textContent=(delta>0?'+':'')+delta;
+  dEl.style.color = delta<0?'var(--good)':delta>0?'var(--danger)':'var(--ink)';
+  document.getElementById('weightChart').innerHTML=lineChart(weights, 560, 200, profile&&profile.targetWeight);
+  list.innerHTML=[...weights].reverse().map(w=>`
+    <div class="item">
+      <div class="main"><b>${w.kg} กก.</b><div class="meta">${fmtDate(w.date)}</div></div>
+      <button class="x" data-del-w="${w.date}">×</button>
+    </div>`).join('');
+  list.querySelectorAll('[data-del-w]').forEach(b=>b.onclick=()=>{
+    weights=weights.filter(w=>w.date!==b.dataset.delW); DB.set('weights',weights); renderAll();
+  });
+}
+/* SVG line chart */
+function lineChart(data, W, H, goalLine){
+  if(data.length<2) return '<div class="empty">บันทึกอย่างน้อย 2 ครั้งเพื่อแสดงกราฟ 📈</div>';
+  const pad={l:34,r:14,t:14,b:24};
+  const xs=W-pad.l-pad.r, ys=H-pad.t-pad.b;
+  let vals=data.map(d=>d.kg);
+  if(goalLine) vals=vals.concat(goalLine);
+  let mn=Math.min(...vals), mx=Math.max(...vals);
+  if(mn===mx){mn-=1;mx+=1;} const rng=mx-mn; mn-=rng*0.12; mx+=rng*0.12;
+  const X=i=>pad.l + (data.length===1?xs/2:(i/(data.length-1))*xs);
+  const Y=v=>pad.t + (1-(v-mn)/(mx-mn))*ys;
+  let grid='',labels='';
+  for(let g=0;g<=4;g++){
+    const v=mn+(mx-mn)*(g/4), y=Y(v);
+    grid+=`<line class="grid-l" x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}"/>`;
+    labels+=`<text x="${pad.l-6}" y="${y+4}" text-anchor="end">${v.toFixed(1)}</text>`;
+  }
+  const pts=data.map((d,i)=>`${X(i)},${Y(d.kg)}`).join(' ');
+  const area=`${pad.l},${Y(mn)} ${pts} ${X(data.length-1)},${Y(mn)}`;
+  let dots=data.map((d,i)=>`<circle cx="${X(i)}" cy="${Y(d.kg)}" r="3.5" fill="#10b981" stroke="#fff" stroke-width="1.5"/>`).join('');
+  let goal='';
+  if(goalLine){ const y=Y(goalLine); goal=`<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-pad.r}" y="${y-5}" text-anchor="end" fill="#6366f1">เป้า ${goalLine}</text>`; }
+  // x labels: first & last
+  const xl=`<text x="${X(0)}" y="${H-6}" text-anchor="start">${data[0].date.slice(5)}</text><text x="${X(data.length-1)}" y="${H-6}" text-anchor="end">${data[data.length-1].date.slice(5)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="xMidYMid meet">
+    <defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#10b98133"/><stop offset="1" stop-color="#10b98100"/></linearGradient></defs>
+    ${grid}${labels}
+    <polygon points="${area}" fill="url(#ga)"/>
+    <polyline points="${pts}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${goal}${dots}${xl}
+  </svg>`;
+}
+
+/* ================= food ================= */
+function moveDate(which,dir){
+  if(which==='food'){ foodDate=shiftDay(foodDate,dir); }
+  else { woDate=shiftDay(woDate,dir); }
+  renderAll();
+}
+function shiftDay(s,dir){ const d=new Date(s+'T00:00:00'); d.setDate(d.getDate()+dir); return d.toLocaleDateString('sv-SE'); }
+document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>moveDate(b.dataset.move,+b.dataset.dir));
+
+document.getElementById('fAdd').addEventListener('click',()=>{
+  const name=document.getElementById('fName').value.trim();
+  const kcal=+document.getElementById('fKcal').value;
+  if(!name||!kcal){ toast('กรอกชื่ออาหารและแคลอรี่'); return; }
+  foods.push({id:uid(),date:foodDate,name,kcal}); DB.set('foods',foods);
+  document.getElementById('fName').value=''; document.getElementById('fKcal').value='';
+  toast('เพิ่มรายการอาหารแล้ว');
+  renderFood(); renderDash();
+});
+function renderFood(){
+  document.getElementById('foodDateLbl').textContent=fmtDate(foodDate);
+  const items=foods.filter(f=>f.date===foodDate);
+  const total=items.reduce((s,f)=>s+f.kcal,0);
+  document.getElementById('foodTotalLbl').textContent=`รวม ${total.toLocaleString()} kcal`;
+  const goal=profile?computeProfile(profile).goalCal:null;
+  const bar=document.getElementById('foodBar');
+  if(goal){
+    document.getElementById('foodGoalLbl').textContent=`เป้า ${goal.toLocaleString()} kcal`;
+    const pct=Math.min(100,total/goal*100);
+    bar.style.width=pct+'%';
+    bar.style.background = total>goal ? 'var(--danger)' : 'var(--accent)';
+    const left=goal-total;
+    document.getElementById('foodLeft').textContent = left>=0
+      ? `เหลืออีก ${left.toLocaleString()} kcal สำหรับวันนี้`
+      : `เกินเป้าหมาย ${Math.abs(left).toLocaleString()} kcal ⚠️`;
+  } else {
+    document.getElementById('foodGoalLbl').textContent='ตั้งเป้าในแท็บคำนวณ';
+    bar.style.width='0'; document.getElementById('foodLeft').textContent='';
+  }
+  const list=document.getElementById('fList');
+  list.innerHTML = items.length ? items.map(f=>`
+    <div class="item">
+      <div class="main"><b>${esc(f.name)}</b></div>
+      <span class="num" style="color:var(--accent)">${f.kcal.toLocaleString()}</span>
+      <button class="x" data-del-f="${f.id}">×</button>
+    </div>`).join('') : '<div class="empty">ยังไม่มีรายการในวันนี้ 🍽️</div>';
+  list.querySelectorAll('[data-del-f]').forEach(b=>b.onclick=()=>{
+    foods=foods.filter(f=>f.id!==b.dataset.delF); DB.set('foods',foods); renderFood(); renderDash();
+  });
+}
+
+/* ================= workout ================= */
+function addWorkout(name,min,kcal){
+  workouts.push({id:uid(),date:woDate,name,min,kcal,done:false}); DB.set('workouts',workouts);
+  renderWorkout(); renderDash();
+}
+document.getElementById('woQuick').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  addWorkout(b.dataset.n, +b.dataset.m, +b.dataset.k); toast('เพิ่ม '+b.dataset.n);
+});
+document.getElementById('woAdd').addEventListener('click',()=>{
+  const name=document.getElementById('woName').value.trim();
+  const min=+document.getElementById('woMin').value||0;
+  const kcal=+document.getElementById('woKcal').value||0;
+  if(!name){ toast('กรอกชื่อกิจกรรม'); return; }
+  addWorkout(name,min,kcal);
+  document.getElementById('woName').value='';document.getElementById('woMin').value='';document.getElementById('woKcal').value='';
+  toast('เพิ่มกิจกรรมแล้ว');
+});
+function renderWorkout(){
+  document.getElementById('woDateLbl').textContent=fmtDate(woDate);
+  const items=workouts.filter(w=>w.date===woDate);
+  const burned=items.filter(w=>w.done).reduce((s,w)=>s+w.kcal,0);
+  const doneN=items.filter(w=>w.done).length;
+  document.getElementById('woTotal').textContent=burned.toLocaleString();
+  document.getElementById('woDone').textContent=`${doneN}/${items.length}`;
+  const list=document.getElementById('woList');
+  list.innerHTML= items.length ? items.map(w=>`
+    <div class="item ${w.done?'done':''}">
+      <div class="chk ${w.done?'on':''}" data-chk="${w.id}">${w.done?'✓':''}</div>
+      <div class="main"><b>${esc(w.name)}</b><div class="meta">${w.min?w.min+' นาที · ':''}${w.kcal} kcal</div></div>
+      <button class="x" data-del-wo="${w.id}">×</button>
+    </div>`).join('') : '<div class="empty">ยังไม่มีกิจกรรม — เลือกแบบเร็วด้านบนได้เลย 💪</div>';
+  list.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>{
+    const w=workouts.find(x=>x.id===b.dataset.chk); w.done=!w.done; DB.set('workouts',workouts); renderWorkout(); renderDash();
+  });
+  list.querySelectorAll('[data-del-wo]').forEach(b=>b.onclick=()=>{
+    workouts=workouts.filter(x=>x.id!==b.dataset.delWo); DB.set('workouts',workouts); renderWorkout(); renderDash();
+  });
+}
+
+/* ================= dashboard ================= */
+function renderDash(){
+  const t=todayStr();
+  document.getElementById('todayLabel').textContent=fmtDate(t);
+  // profile cards
+  const now = weights.length?weights[weights.length-1].kg:(profile?profile.weight:null);
+  document.getElementById('dWeight').textContent= now!=null?now:'–';
+  if(profile){
+    const r=computeProfile({...profile, weight: now??profile.weight});
+    document.getElementById('dBmi').textContent=r.bmi;
+    const cat=bmiCategory(r.bmi);
+    const cEl=document.getElementById('dBmiCat'); cEl.textContent='BMI · '+cat.t; cEl.style.color=cat.c;
+    document.getElementById('dGoalCal').textContent=r.goalCal.toLocaleString();
+    document.getElementById('dashName').textContent='';
+    document.getElementById('dashSub').textContent='ติดตามให้ครบทุกวัน แล้วน้ำหนักจะค่อยๆ ขยับไปตามเป้า 🎯';
+  } else {
+    document.getElementById('dBmi').textContent='–';
+    document.getElementById('dGoalCal').textContent='–';
+  }
+  // today in/out
+  const inCal=foods.filter(f=>f.date===t).reduce((s,f)=>s+f.kcal,0);
+  const outCal=workouts.filter(w=>w.date===t&&w.done).reduce((s,w)=>s+w.kcal,0);
+  const net=inCal-outCal;
+  document.getElementById('dIn').textContent=inCal.toLocaleString();
+  document.getElementById('dOut').textContent=outCal.toLocaleString();
+  const netEl=document.getElementById('dNet'); netEl.textContent=(net>0?'+':'')+net.toLocaleString();
+  // net vs goal
+  if(profile){
+    const goal=computeProfile(profile).goalCal;
+    document.getElementById('dNetVsGoal').textContent=`${net.toLocaleString()} / ${goal.toLocaleString()}`;
+    const pct=Math.max(0,Math.min(100, net/goal*100));
+    const bar=document.getElementById('dNetBar'); bar.style.width=pct+'%';
+    bar.style.background= net>goal?'var(--danger)':'var(--brand)';
+    const diff=goal-net;
+    let adv;
+    if(inCal===0&&outCal===0) adv='ยังไม่ได้บันทึกวันนี้ — เริ่มจดอาหารและออกกำลังกายได้เลย';
+    else if(profile.goal==='lose') adv= diff>=0 ? `เยี่ยม! ต่ำกว่าเป้า ${diff.toLocaleString()} kcal กำลังอยู่ในโซนลดน้ำหนัก 🔥` : `เกินเป้า ${Math.abs(diff).toLocaleString()} kcal — ขยับร่างกายเพิ่มอีกนิดช่วยได้`;
+    else if(profile.goal==='gain') adv= net>=goal ? `ได้พลังงานพอสำหรับสร้างกล้าม 💪` : `กินเพิ่มอีก ${Math.abs(diff).toLocaleString()} kcal เพื่อให้ถึงเป้าเพิ่มกล้าม`;
+    else adv= Math.abs(diff)<150 ? 'สมดุลดีมาก คงน้ำหนักได้เป๊ะ ⚖️' : (diff>0?`ยังเหลือพื้นที่ ${diff.toLocaleString()} kcal`:`เกินมา ${Math.abs(diff).toLocaleString()} kcal`);
+    document.getElementById('dAdvice').textContent=adv;
+  } else {
+    document.getElementById('dNetVsGoal').textContent='';
+    document.getElementById('dAdvice').textContent='ตั้งเป้าหมายในแท็บ "คำนวณ" เพื่อรับคำแนะนำรายวัน';
+  }
+  // trend chart
+  document.getElementById('trendSub').textContent= weights.length>=2?`จาก ${weights.length} ครั้งที่บันทึก`:'บันทึกน้ำหนักอย่างน้อย 2 ครั้งเพื่อดูกราฟ';
+  document.getElementById('dashChart').innerHTML= lineChart(weights,560,200, profile&&profile.targetWeight);
+}
+
+/* ================= util ================= */
+function esc(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderAll(){ renderDash(); renderWeight(); renderFood(); renderWorkout(); renderProgress(); }
+
+/* ================= progress photos (IndexedDB) ================= */
+let photos=[]; // {id,date,ts,dataUrl,note}
+const IDB={
+  db:null,
+  open(){ return new Promise((res,rej)=>{ if(IDB.db) return res(IDB.db);
+    const r=indexedDB.open('fittrack',1);
+    r.onupgradeneeded=e=>{ const db=e.target.result; if(!db.objectStoreNames.contains('photos')){ const os=db.createObjectStore('photos',{keyPath:'id'}); os.createIndex('date','date'); } };
+    r.onsuccess=e=>{ IDB.db=e.target.result; res(IDB.db); };
+    r.onerror=e=>rej(e.target.error);
+  });},
+  async all(){ const db=await IDB.open(); return new Promise((res,rej)=>{ const rq=db.transaction('photos','readonly').objectStore('photos').getAll(); rq.onsuccess=()=>res(rq.result||[]); rq.onerror=()=>rej(rq.error); }); },
+  async put(rec){ const db=await IDB.open(); return new Promise((res,rej)=>{ const tx=db.transaction('photos','readwrite'); tx.objectStore('photos').put(rec); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); },
+  async del(id){ const db=await IDB.open(); return new Promise((res,rej)=>{ const tx=db.transaction('photos','readwrite'); tx.objectStore('photos').delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+};
+function fmtShort(s){ const d=new Date(s+'T00:00:00'); return `${d.getDate()}/${d.getMonth()+1}/${(d.getFullYear()+543)%100}`; }
+function weightNear(date){ if(!weights.length) return null; const t=new Date(date).getTime(); let best=null,bd=Infinity; for(const w of weights){ const d=Math.abs(new Date(w.date).getTime()-t); if(d<bd){bd=d;best=w;} } return best; }
+function compressImage(file, maxDim=1000, q=0.82){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file); const img=new Image();
+    img.onload=()=>{ URL.revokeObjectURL(url);
+      let w=img.naturalWidth, h=img.naturalHeight; const s=Math.min(1, maxDim/Math.max(w,h));
+      w=Math.max(1,Math.round(w*s)); h=Math.max(1,Math.round(h*s));
+      const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      res(cv.toDataURL('image/jpeg',q));
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('โหลดรูปไม่สำเร็จ')); };
+    img.src=url;
+  });
+}
+document.getElementById('pDate').value=todayStr();
+document.getElementById('pFile').addEventListener('change', async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const txt=document.getElementById('pUploadText'); const old=txt.textContent;
+  txt.textContent='⏳ กำลังประมวลผลรูป...';
+  try{
+    const dataUrl=await compressImage(file);
+    const rec={ id:uid(), date:document.getElementById('pDate').value||todayStr(), ts:Date.now(), dataUrl, note:document.getElementById('pNote').value.trim() };
+    await IDB.put(rec); photos.push(rec);
+    document.getElementById('pNote').value='';
+    toast('เพิ่มรูปแล้ว 📸'); renderProgress();
+  }catch(err){ console.error(err); toast('เพิ่มรูปไม่สำเร็จ'); }
+  finally{ txt.textContent=old; e.target.value=''; }
+});
+function renderProgress(){
+  const sorted=[...photos].sort((a,b)=> a.date<b.date?1 : a.date>b.date?-1 : b.ts-a.ts); // newest first
+  document.getElementById('pCount').textContent=photos.length;
+  // tracking span + weight change between earliest & latest photo dates
+  if(photos.length){
+    const dates=photos.map(p=>p.date).sort();
+    const span=Math.round((new Date(dates[dates.length-1])-new Date(dates[0]))/86400000)+1;
+    document.getElementById('pDays').textContent=span;
+    const fw=weightNear(dates[0]), lw=weightNear(dates[dates.length-1]);
+    const wc=document.getElementById('pWChange');
+    if(fw&&lw&&photos.length>=1){ const d=+(lw.kg-fw.kg).toFixed(1); wc.textContent=(d>0?'+':'')+d; wc.style.color=d<0?'var(--good)':d>0?'var(--danger)':'var(--ink)'; }
+    else { wc.textContent='–'; wc.style.color=''; }
+  } else { document.getElementById('pDays').textContent=0; document.getElementById('pWChange').textContent='–'; }
+  const grid=document.getElementById('pGrid');
+  grid.innerHTML=sorted.map(p=>`<div class="photo" data-view="${p.id}"><img src="${p.dataUrl}" alt="" loading="lazy"><button class="pdel" data-del-p="${p.id}" title="ลบ">×</button><div class="pdate">${fmtShort(p.date)}</div></div>`).join('');
+  document.getElementById('pEmpty').style.display = photos.length?'none':'';
+  grid.querySelectorAll('[data-del-p]').forEach(b=>b.onclick=async ev=>{
+    ev.stopPropagation(); if(!confirm('ลบรูปนี้?')) return;
+    await IDB.del(b.dataset.delP); photos=photos.filter(x=>x.id!==b.dataset.delP); renderProgress();
+  });
+  grid.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>openLightbox(el.dataset.view));
+  renderCompare(sorted);
+}
+function renderCompare(sorted){
+  const card=document.getElementById('compareCard');
+  if(photos.length<2){ card.style.display='none'; return; }
+  const latest=sorted[0], first=sorted[sorted.length-1];
+  const fw=weightNear(first.date), lw=weightNear(latest.date);
+  const fig=(p,w,label)=>`<figure><img src="${p.dataUrl}" alt=""><figcaption>${label}<b>${fmtShort(p.date)}</b>${w?w.kg+' กก.':''}</figcaption></figure>`;
+  document.getElementById('compareBox').innerHTML=fig(first,fw,'เริ่มต้น')+fig(latest,lw,'ล่าสุด');
+  card.style.display='';
+}
+function openLightbox(id){
+  const p=photos.find(x=>x.id===id); if(!p) return;
+  document.getElementById('lbImg').src=p.dataUrl;
+  const w=weightNear(p.date);
+  document.getElementById('lbCap').textContent=fmtShort(p.date)+(p.note?' · '+p.note:'')+(w?' · '+w.kg+' กก.':'');
+  document.getElementById('lightbox').classList.add('show');
+}
+document.getElementById('lbClose').onclick=()=>document.getElementById('lightbox').classList.remove('show');
+document.getElementById('lightbox').addEventListener('click',e=>{ if(e.target.id==='lightbox') e.currentTarget.classList.remove('show'); });
+
+/* ================= theme ================= */
+const themeBtn=document.getElementById('themeBtn');
+function applyTheme(t){
+  document.body.classList.toggle('dark', t==='dark');
+  themeBtn.textContent = t==='dark'?'☀️':'🌙';
+  const meta=document.getElementById('themeColorMeta');
+  if(meta) meta.setAttribute('content', t==='dark'?'#0b1220':'#10b981');
+}
+let theme=DB.get('theme','light');
+applyTheme(theme);
+themeBtn.addEventListener('click',()=>{ theme = theme==='dark'?'light':'dark'; DB.set('theme',theme); applyTheme(theme); });
+
+/* ================= init ================= */
+fillCalcForm();
+renderAll();
+IDB.all().then(rows=>{ photos=rows||[]; renderProgress(); }).catch(err=>console.warn('โหลดรูปไม่สำเร็จ',err));
+
+/* ================= PWA service worker ================= */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+</script>
+</body>
+</html>
